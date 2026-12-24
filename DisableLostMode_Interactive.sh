@@ -19,9 +19,9 @@
 ####################################################################################################
 
 ####### Adjustable Variables #######
-jamfpro_url=""
-jamfpro_user=""
-jamfpro_password=""
+jamfUrl=""
+apiUser=""
+apiPassword=""
 doesWhat="This script sends a disable lost mode command via an API to address an issue where lost mode is not able to be disabled via the GUI. After entering the URL and Jamf Pro credentials, you will be prompted for device ID."
 
 ####################################
@@ -34,9 +34,9 @@ tokenExpirationEpoch="0"
 
 # Function to gather and format bearer token
 getBearerToken() {
-    response=$(/usr/bin/curl -k -s -u "$jamfpro_user":"$jamfpro_password" "$jamfpro_url"/api/v1/auth/token -X POST)
-    bearerToken=$(echo "$response" | plutil -extract token raw -)
-    tokenExpiration=$(echo "$response" | plutil -extract expires raw - | awk -F . '{print $1}')
+    tokenResponse=$(/usr/bin/curl -k -s -u "$apiUser":"$apiPassword" "$jamfUrl"/api/v1/auth/token -X POST)
+    bearerToken=$(echo "$tokenResponse" | plutil -extract token raw -)
+    tokenExpiration=$(echo "$tokenResponse" | plutil -extract expires raw - | awk -F . '{print $1}')
     tokenExpirationEpoch=$(date -j -f "%Y-%m-%dT%T" "$tokenExpiration" +"%s")
     echo "New bearer token generated."
     echo "Token valid until: $tokenExpiration (UTC)"
@@ -53,7 +53,7 @@ checkTokenExpiration() {
 
 # Function to invalidate token
 invalidateToken() {
-    responseCode=$(/usr/bin/curl -k -w "%{http_code}" -H "Authorization: Bearer ${bearerToken}" $jamfpro_url/api/v1/auth/invalidate-token -X POST -s -o /dev/null)
+    responseCode=$(/usr/bin/curl -k -w "%{http_code}" -H "Authorization: Bearer ${bearerToken}" $jamfUrl/api/v1/auth/invalidate-token -X POST -s -o /dev/null)
     if [[ $responseCode == 204 ]]; then
         echo "Bearer token successfully invalidated."
     elif [[ $responseCode == 401 ]]; then
@@ -79,21 +79,21 @@ while true; do
 done
 
 # Prompt for credentials if not set
-if [[ -z "$jamfpro_url" ]]; then
-    read -p "Please enter your Jamf Pro server URL: " jamfpro_url
+if [[ -z "$jamfUrl" ]]; then
+    read -p "Please enter your Jamf Pro server URL: " jamfUrl
 fi
 
-if [[ -z "$jamfpro_user" ]]; then
-    read -p "Please enter your Jamf Pro user account: " jamfpro_user
+if [[ -z "$apiUser" ]]; then
+    read -p "Please enter your Jamf Pro user account: " apiUser
 fi
 
-if [[ -z "$jamfpro_password" ]]; then
-    read -sp "Please enter the password for $jamfpro_user: " jamfpro_password
+if [[ -z "$apiPassword" ]]; then
+    read -sp "Please enter the password for $apiUser: " apiPassword
     echo
 fi
 
 # Remove trailing slash if present in the Jamf Pro URL
-jamfpro_url=${jamfpro_url%%/}
+jamfUrl=${jamfUrl%%/}
 
 echo "Generating bearer token for server authentication..."
 getBearerToken
@@ -109,7 +109,7 @@ while true; do
         continue
     fi
     curl --request POST \
-        --url "${jamfpro_url}/JSSResource/mobiledevicecommands/command/DisableLostMode/id/$answer" \
+        --url "${jamfUrl}/JSSResource/mobiledevicecommands/command/DisableLostMode/id/$answer" \
         --header "Authorization: Bearer $bearerToken" \
         --header "Content-Type: application/xml"
 done

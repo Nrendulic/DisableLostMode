@@ -20,36 +20,36 @@
 ####################################################################################################
 
 # Variables
-JAMF_URL="https://your-jamf-pro-instance.jamfcloud.com" # Replace with your Jamf Pro URL
-USERNAME="api-username" # Replace with your API username
-PASSWORD="api-password" # Replace with your API password
-DEVICE_ID="30" # Replace with the device ID
-ENDPOINT="/JSSResource/mobiledevicecommands/command/DisableLostMode/id/$DEVICE_ID" # Endpoint for the POST call
+jamfUrl="https://yourInstance.jamfcloud.com" # Replace with your Jamf Pro URL
+apiUser="yourApiUser" # Replace with your API username
+apiPassword="yourApiPassword" # Replace with your API password
+deviceId="30" # Replace with the device ID
+endpoint="/JSSResource/mobiledevicecommands/command/DisableLostMode/id/$deviceId" # Endpoint for the POST call
 
 # 1. Get Bearer Token
-response=$(curl -su "$USERNAME:$PASSWORD" -X POST "$JAMF_URL/api/v1/auth/token" -H "Accept: application/json")
-token=$(echo "$response" | jq -r '.token')
+tokenResponse=$(curl -su "$apiUser:$apiPassword" -X POST "$jamfUrl/api/v1/auth/token" -H "Accept: application/json")
+bearerToken=$(echo "$tokenResponse" | jq -r '.token')
 
 # Check if token was retrieved successfully
-if [ -z "$token" ] || [ "$token" == "null" ]; then
-  echo "Failed to retrieve Bearer Token. Response: $response"
+if [ -z "$bearerToken" ] || [ "$bearerToken" == "null" ]; then
+  echo "Failed to retrieve Bearer Token. Response: $tokenResponse"
   exit 1
 fi
 
-echo "Bearer Token Retrieved: $token"
+echo "Bearer Token Retrieved: $bearerToken"
 
 # 2. Run the POST API Command to Disable Lost Mode
-post_response=$(curl --request POST \
-  --url "$JAMF_URL$ENDPOINT" \
-  --header "Authorization: Bearer $token" \
+postResponse=$(curl --request POST \
+  --url "$jamfUrl$endpoint" \
+  --header "Authorization: Bearer $bearerToken" \
   --header "Content-Type: application/xml")
 
 # Output the response
 echo "API Response:"
-echo "$post_response"
+echo "$postResponse"
 
 # 3. Expire the token (optional for security)
-invalidate_response=$(curl -sk -X POST "$JAMF_URL/api/v1/auth/invalidate-token" \
-  -H "Authorization: Bearer $token")
+invalidateResponse=$(curl -sk -X POST "$jamfUrl/api/v1/auth/invalidate-token" \
+  -H "Authorization: Bearer $bearerToken")
 
-echo "Bearer Token Invalidated: $invalidate_response"
+echo "Bearer Token Invalidated: $invalidateResponse"

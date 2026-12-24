@@ -16,10 +16,10 @@ Bash shell (#!/bin/bash) for script execution.
 🚀 Usage
 
 Replace the following placeholders with your actual values:
-JAMF_URL: Your Jamf Pro instance URL.
-USERNAME: Your Jamf Pro API username.
-PASSWORD: Your Jamf Pro API password.
-DEVICE_ID: The ID of the device for which you want to disable Lost Mode.
+jamfUrl: Your Jamf Pro instance URL.
+apiUser: Your Jamf Pro API username.
+apiPassword: Your Jamf Pro API password.
+deviceId: The ID of the device for which you want to disable Lost Mode.
 Step 3: Make the Script Executable
 chmod +x DisableLostMode.sh
 Step 4: Run the Script
